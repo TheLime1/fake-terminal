@@ -2,6 +2,24 @@ import { useState, useRef, useEffect, useCallback } from 'react'
 import { Minus, Square, X } from 'lucide-react'
 import useStore from '../store'
 
+// Colorize a command string: first word = blue (regular), flags = cyan, args = bold white
+function colorizeCommand(text) {
+    if (!text) return null
+    const tokens = text.split(/\s+/)
+    return tokens.map((token, i) => {
+        if (i === 0) {
+            // Command name — blue (regular weight)
+            return <span key={i} style={{ color: '#2979FF' }}>{token} </span>
+        }
+        if (token.startsWith('-')) {
+            // Flag — cyan
+            return <span key={i} style={{ color: '#00E5FF' }}>{token} </span>
+        }
+        // Argument / filename — bold white
+        return <span key={i} className="font-bold" style={{ color: '#FFFFFF' }}>{token} </span>
+    })
+}
+
 const MIN_WIDTH = 360
 const MIN_HEIGHT = 200
 const HANDLE_SIZE = 6
@@ -250,12 +268,12 @@ export default function Terminal() {
             </div>
 
             {/* Menu bar - XFCE style */}
-            <div className="h-6 bg-[#2d2d2d] flex items-center px-2 gap-1 shrink-0 border-b border-[#1a1a1a] text-[11px] text-gray-400 select-none">
-                <span className="px-2.5 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">File</span>
-                <span className="px-2.5 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">Actions</span>
-                <span className="px-2.5 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">Edit</span>
-                <span className="px-2.5 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">View</span>
-                <span className="px-2.5 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">Help</span>
+            <div className="h-6 bg-[#2d2d2d] flex items-center px-3 gap-2 shrink-0 border-b border-[#1a1a1a] text-[11px] text-gray-400 select-none">
+                <span className="px-3 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">File</span>
+                <span className="px-3 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">Actions</span>
+                <span className="px-3 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">Edit</span>
+                <span className="px-3 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">View</span>
+                <span className="px-3 py-0.5 hover:bg-white/10 cursor-pointer transition-colors rounded-sm">Help</span>
             </div>
 
             {/* Terminal body */}
@@ -271,20 +289,21 @@ export default function Terminal() {
                     <div key={i} className="mb-0.5">
                         {entry.type === 'prompt' ? (
                             <div>
-                                <span className="text-cyan-400 font-bold">┌──(</span>
-                                <span className="text-cyan-300 font-bold">{username}㉿{username}</span>
-                                <span className="text-cyan-400 font-bold">)-[</span>
-                                <span className="text-white font-bold">~</span>
-                                <span className="text-cyan-400 font-bold">]</span>
+                                <span className="font-bold" style={{ color: '#00E5FF' }}>┌──(</span>
+                                <span className="font-bold" style={{ color: '#2979FF' }}>{username}㉿{username}</span>
+                                <span className="font-bold" style={{ color: '#00E5FF' }}>)</span>
+                                <span className="font-bold" style={{ color: '#E6E6E6' }}>-[</span>
+                                <span className="font-bold" style={{ color: '#00E5FF' }}>~</span>
+                                <span className="font-bold" style={{ color: '#E6E6E6' }}>]</span>
                                 <br />
-                                <span className="text-cyan-400 font-bold">└─</span>
-                                <span className="text-white font-bold">$ </span>
-                                <span className="text-gray-200">{entry.text}</span>
+                                <span className="font-bold" style={{ color: '#00E5FF' }}>└─</span>
+                                <span className="font-bold" style={{ color: '#2979FF' }}>$ </span>
+                                <span>{colorizeCommand(entry.text)}</span>
                             </div>
                         ) : entry.type === 'error' ? (
                             <div className="text-red-400 pl-0 whitespace-pre-wrap">{entry.text}</div>
                         ) : (
-                            <div className="text-green-400 pl-0 whitespace-pre-wrap">{entry.text}</div>
+                            <div style={{ color: '#f8f8f2' }} className="pl-0 whitespace-pre-wrap">{entry.text}</div>
                         )}
                     </div>
                 ))}
@@ -292,15 +311,16 @@ export default function Terminal() {
                 {/* Current prompt */}
                 <div className="flex flex-col">
                     <div>
-                        <span className="text-cyan-400 font-bold">┌──(</span>
-                        <span className="text-cyan-300 font-bold">{username}㉿{username}</span>
-                        <span className="text-cyan-400 font-bold">)-[</span>
-                        <span className="text-white font-bold">~</span>
-                        <span className="text-cyan-400 font-bold">]</span>
+                        <span className="font-bold" style={{ color: '#00E5FF' }}>┌──(</span>
+                        <span className="font-bold" style={{ color: '#2979FF' }}>{username}㉿{username}</span>
+                        <span className="font-bold" style={{ color: '#00E5FF' }}>)</span>
+                        <span className="font-bold" style={{ color: '#E6E6E6' }}>-[</span>
+                        <span className="font-bold" style={{ color: '#00E5FF' }}>~</span>
+                        <span className="font-bold" style={{ color: '#E6E6E6' }}>]</span>
                     </div>
                     <form onSubmit={handleSubmit} className="flex items-center">
-                        <span className="text-cyan-400 font-bold">└─</span>
-                        <span className="text-white font-bold">$ </span>
+                        <span className="font-bold" style={{ color: '#00E5FF' }}>└─</span>
+                        <span className="font-bold" style={{ color: '#2979FF' }}>$ </span>
                         <input
                             ref={inputRef}
                             value={input}
