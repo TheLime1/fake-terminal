@@ -37,10 +37,14 @@ body {
 }
 
 .config-scroll::-webkit-scrollbar-track {
-  background: #111827;
+  background: #0e0e0e;
 }
 
 .config-scroll::-webkit-scrollbar-thumb {
-  background: #374151;
+  background: #5b5a58;
   border-radius: 3px;
+}
+
+.config-scroll::-webkit-scrollbar-thumb:hover {
+  background: #a8a6a2;
 }

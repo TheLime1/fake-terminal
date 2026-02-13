@@ -1,9 +1,13 @@
 import { create } from 'zustand'
 
 const useStore = create((set, get) => ({
-    // Fake Time & Date
-    fakeTime: '11:42 PM',
-    fakeDate: 'Feb 12',
+    // Username
+    username: 'kali',
+    setUsername: (name) => set({ username: name }),
+
+    // Fake Time & Date (Tunisia Time - UTC+1)
+    fakeTime: '12:24 AM',
+    fakeDate: 'Thu 13 Feb',
     setFakeTime: (time) => set({ fakeTime: time }),
     setFakeDate: (date) => set({ fakeDate: date }),
 
@@ -37,6 +41,23 @@ const useStore = create((set, get) => ({
         })),
 
     resetStepCounter: () => set({ currentStepIndex: 0 }),
+
+    // Run all steps at once
+    runAllSteps: () => {
+        const state = get()
+        const { steps, currentStepIndex, terminalHistory } = state
+        const newEntries = []
+        for (let i = currentStepIndex; i < steps.length; i++) {
+            newEntries.push({ type: 'prompt', text: steps[i].command })
+            if (steps[i].output) {
+                newEntries.push({ type: 'success', text: steps[i].output })
+            }
+        }
+        set({
+            terminalHistory: [...terminalHistory, ...newEntries],
+            currentStepIndex: steps.length,
+        })
+    },
 
     // Execute command: checks against current step
     executeCommand: (input) => {

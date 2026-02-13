@@ -16,6 +16,7 @@ export default function Terminal() {
     const addToHistory = useStore((s) => s.addToHistory)
     const clearHistory = useStore((s) => s.clearHistory)
     const executeCommand = useStore((s) => s.executeCommand)
+    const username = useStore((s) => s.username)
 
     const inputRef = useRef(null)
     const scrollRef = useRef(null)
@@ -116,7 +117,7 @@ export default function Terminal() {
                         <rect x="1" y="2" width="14" height="12" rx="1" fill="none" stroke="#888" strokeWidth="1.5" />
                         <line x1="1" y1="5" x2="15" y2="5" stroke="#888" strokeWidth="1" />
                     </svg>
-                    <span className="text-[11px] text-gray-400 font-normal">root@kali:~</span>
+                    <span className="text-[11px] text-gray-400 font-normal">root@{username}:~</span>
                 </div>
                 <div className="flex items-center gap-1">
                     <button
@@ -154,12 +155,6 @@ export default function Terminal() {
                 className="flex-1 bg-gray-950/95 p-3 overflow-y-auto terminal-scroll font-mono text-sm leading-relaxed"
                 onClick={handleTerminalClick}
             >
-                {/* Welcome message */}
-                <div className="text-gray-500 mb-3 text-xs">
-                    <p>┌──(kali㉿kali)-[~]</p>
-                    <p className="text-gray-600">Welcome to Kali GNU/Linux Rolling</p>
-                    <p className="text-gray-600 mb-2">Last login: Thu Feb 12 23:42:00 2026</p>
-                </div>
 
                 {/* History */}
                 {terminalHistory.map((entry, i) => (
@@ -167,7 +162,7 @@ export default function Terminal() {
                         {entry.type === 'prompt' ? (
                             <div>
                                 <span className="text-cyan-400 font-bold">┌──(</span>
-                                <span className="text-cyan-300 font-bold">kali㉿kali</span>
+                                <span className="text-cyan-300 font-bold">{username}㉿{username}</span>
                                 <span className="text-cyan-400 font-bold">)-[</span>
                                 <span className="text-white font-bold">~</span>
                                 <span className="text-cyan-400 font-bold">]</span>
@@ -188,7 +183,7 @@ export default function Terminal() {
                 <div className="flex flex-col">
                     <div>
                         <span className="text-cyan-400 font-bold">┌──(</span>
-                        <span className="text-cyan-300 font-bold">kali㉿kali</span>
+                        <span className="text-cyan-300 font-bold">{username}㉿{username}</span>
                         <span className="text-cyan-400 font-bold">)-[</span>
                         <span className="text-white font-bold">~</span>
                         <span className="text-cyan-400 font-bold">]</span>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { X, Plus, Trash2, Clock, Calendar, RotateCcw, ChevronRight, Settings, GripVertical } from 'lucide-react'
+import { X, Plus, Trash2, Clock, Calendar, RotateCcw, ChevronRight, Settings, GripVertical, User, Play } from 'lucide-react'
 import useStore from '../store'
 
 export default function ConfigPanel() {
@@ -9,12 +9,15 @@ export default function ConfigPanel() {
     const fakeDate = useStore((s) => s.fakeDate)
     const setFakeTime = useStore((s) => s.setFakeTime)
     const setFakeDate = useStore((s) => s.setFakeDate)
+    const username = useStore((s) => s.username)
+    const setUsername = useStore((s) => s.setUsername)
     const steps = useStore((s) => s.steps)
     const currentStepIndex = useStore((s) => s.currentStepIndex)
     const addStep = useStore((s) => s.addStep)
     const removeStep = useStore((s) => s.removeStep)
     const updateStep = useStore((s) => s.updateStep)
     const resetStepCounter = useStore((s) => s.resetStepCounter)
+    const runAllSteps = useStore((s) => s.runAllSteps)
 
     // Ctrl+Shift+G hotkey to toggle
     useEffect(() => {
@@ -33,30 +36,46 @@ export default function ConfigPanel() {
             {/* Overlay when open */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[998] transition-opacity"
+                    className="fixed inset-0 z-[998] transition-opacity"
+                    style={{ background: 'rgba(14,14,14,0.55)', backdropFilter: 'blur(4px)' }}
                     onClick={() => setIsOpen(false)}
                 />
             )}
 
             {/* Panel */}
             <div
-                className={`fixed top-0 right-0 h-full w-[420px] bg-gray-900/98 border-l border-gray-700/60 z-[999] transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
-                    } flex flex-col shadow-2xl shadow-black/50`}
+                className={`fixed top-0 right-0 h-full z-[999] transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'
+                    } flex flex-col`}
+                style={{
+                    width: 420,
+                    background: '#0e0e0e',
+                    borderLeft: '1px solid #5b5a58',
+                    boxShadow: '-8px 0 32px rgba(0,0,0,0.6)',
+                }}
             >
                 {/* Header */}
-                <div className="h-14 border-b border-gray-700/60 flex items-center justify-between px-5 shrink-0">
+                <div
+                    className="h-14 flex items-center justify-between px-5 shrink-0"
+                    style={{ borderBottom: '1px solid #5b5a58' }}
+                >
                     <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
+                        <div
+                            className="w-8 h-8 rounded-lg flex items-center justify-center"
+                            style={{ background: 'linear-gradient(135deg, #dd3118, #a82010)' }}
+                        >
                             <Settings size={16} className="text-white" />
                         </div>
                         <div>
-                            <h2 className="text-white text-sm font-bold tracking-wide">GOD MODE</h2>
-                            <p className="text-gray-500 text-[10px] uppercase tracking-widest">Config Panel</p>
+                            <h2 className="text-sm font-bold tracking-wide" style={{ color: '#f5f3ed' }}>GOD MODE</h2>
+                            <p className="text-[10px] uppercase tracking-widest" style={{ color: '#a8a6a2' }}>Config Panel</p>
                         </div>
                     </div>
                     <button
                         onClick={() => setIsOpen(false)}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-gray-700/60 transition-colors text-gray-500 hover:text-white"
+                        className="w-8 h-8 flex items-center justify-center rounded-lg transition-colors"
+                        style={{ color: '#a8a6a2' }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = '#5b5a58'; e.currentTarget.style.color = '#f5f3ed' }}
+                        onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#a8a6a2' }}
                     >
                         <X size={16} />
                     </button>
@@ -64,30 +83,79 @@ export default function ConfigPanel() {
 
                 {/* Content */}
                 <div className="flex-1 overflow-y-auto config-scroll p-5 space-y-6">
+
+                    {/* Username Section */}
+                    <div className="space-y-3">
+                        <h3
+                            className="text-xs uppercase tracking-widest font-semibold flex items-center gap-2"
+                            style={{ color: '#a8a6a2' }}
+                        >
+                            <User size={12} />
+                            Username
+                        </h3>
+                        <div>
+                            <label className="text-[10px] uppercase tracking-wider mb-1 block" style={{ color: '#5b5a58' }}>Terminal User</label>
+                            <input
+                                type="text"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                className="w-full rounded-lg px-3 py-2 text-sm outline-none transition-all font-mono"
+                                style={{
+                                    background: '#1a1a1a',
+                                    border: '1px solid #5b5a58',
+                                    color: '#f5f3ed',
+                                }}
+                                onFocus={(e) => { e.target.style.borderColor = '#dd3118'; e.target.style.boxShadow = '0 0 0 2px rgba(221,49,24,0.15)' }}
+                                onBlur={(e) => { e.target.style.borderColor = '#5b5a58'; e.target.style.boxShadow = 'none' }}
+                                placeholder="kali"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Divider */}
+                    <div style={{ height: 1, background: 'linear-gradient(to right, transparent, #5b5a58, transparent)' }} />
+
                     {/* Time & Date Section */}
                     <div className="space-y-3">
-                        <h3 className="text-xs uppercase tracking-widest text-gray-500 font-semibold flex items-center gap-2">
+                        <h3
+                            className="text-xs uppercase tracking-widest font-semibold flex items-center gap-2"
+                            style={{ color: '#a8a6a2' }}
+                        >
                             <Clock size={12} />
                             Time & Date
                         </h3>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="text-[10px] uppercase tracking-wider text-gray-600 mb-1 block">Time</label>
+                                <label className="text-[10px] uppercase tracking-wider mb-1 block" style={{ color: '#5b5a58' }}>Time</label>
                                 <input
                                     type="text"
                                     value={fakeTime}
                                     onChange={(e) => setFakeTime(e.target.value)}
-                                    className="w-full bg-gray-800/80 border border-gray-700/60 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/20 transition-all font-mono"
+                                    className="w-full rounded-lg px-3 py-2 text-sm outline-none transition-all font-mono"
+                                    style={{
+                                        background: '#1a1a1a',
+                                        border: '1px solid #5b5a58',
+                                        color: '#f5f3ed',
+                                    }}
+                                    onFocus={(e) => { e.target.style.borderColor = '#dd3118'; e.target.style.boxShadow = '0 0 0 2px rgba(221,49,24,0.15)' }}
+                                    onBlur={(e) => { e.target.style.borderColor = '#5b5a58'; e.target.style.boxShadow = 'none' }}
                                     placeholder="11:42 PM"
                                 />
                             </div>
                             <div>
-                                <label className="text-[10px] uppercase tracking-wider text-gray-600 mb-1 block">Date</label>
+                                <label className="text-[10px] uppercase tracking-wider mb-1 block" style={{ color: '#5b5a58' }}>Date</label>
                                 <input
                                     type="text"
                                     value={fakeDate}
                                     onChange={(e) => setFakeDate(e.target.value)}
-                                    className="w-full bg-gray-800/80 border border-gray-700/60 rounded-lg px-3 py-2 text-sm text-white outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/20 transition-all font-mono"
+                                    className="w-full rounded-lg px-3 py-2 text-sm outline-none transition-all font-mono"
+                                    style={{
+                                        background: '#1a1a1a',
+                                        border: '1px solid #5b5a58',
+                                        color: '#f5f3ed',
+                                    }}
+                                    onFocus={(e) => { e.target.style.borderColor = '#dd3118'; e.target.style.boxShadow = '0 0 0 2px rgba(221,49,24,0.15)' }}
+                                    onBlur={(e) => { e.target.style.borderColor = '#5b5a58'; e.target.style.boxShadow = 'none' }}
                                     placeholder="Feb 12"
                                 />
                             </div>
@@ -95,22 +163,31 @@ export default function ConfigPanel() {
                     </div>
 
                     {/* Divider */}
-                    <div className="h-px bg-gradient-to-r from-transparent via-gray-700/60 to-transparent" />
+                    <div style={{ height: 1, background: 'linear-gradient(to right, transparent, #5b5a58, transparent)' }} />
 
                     {/* Script Builder Section */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-xs uppercase tracking-widest text-gray-500 font-semibold flex items-center gap-2">
+                            <h3
+                                className="text-xs uppercase tracking-widest font-semibold flex items-center gap-2"
+                                style={{ color: '#a8a6a2' }}
+                            >
                                 <ChevronRight size={12} />
                                 Script Builder
                             </h3>
                             <div className="flex items-center gap-1.5">
-                                <span className="text-[10px] bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded-full font-mono">
+                                <span
+                                    className="text-[10px] px-2 py-0.5 rounded-full font-mono"
+                                    style={{ background: 'rgba(221,49,24,0.15)', color: '#dd3118' }}
+                                >
                                     Step {currentStepIndex + 1} / {steps.length}
                                 </span>
                                 <button
                                     onClick={resetStepCounter}
-                                    className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-gray-700/60 transition-colors text-gray-500 hover:text-orange-400"
+                                    className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
+                                    style={{ color: '#a8a6a2' }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.background = '#5b5a58'; e.currentTarget.style.color = '#dd3118' }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#a8a6a2' }}
                                     title="Reset step counter"
                                 >
                                     <RotateCcw size={12} />
@@ -123,34 +200,51 @@ export default function ConfigPanel() {
                             {steps.map((step, index) => (
                                 <div
                                     key={index}
-                                    className={`relative rounded-xl border p-3 space-y-2 transition-all duration-200 ${index === currentStepIndex
-                                            ? 'bg-cyan-500/5 border-cyan-500/30 shadow-lg shadow-cyan-500/5'
+                                    className="relative rounded-xl p-3 space-y-2 transition-all duration-200"
+                                    style={{
+                                        background: index === currentStepIndex
+                                            ? 'rgba(221,49,24,0.06)'
                                             : index < currentStepIndex
-                                                ? 'bg-gray-800/30 border-gray-700/30 opacity-50'
-                                                : 'bg-gray-800/50 border-gray-700/40'
-                                        }`}
+                                                ? 'rgba(91,90,88,0.15)'
+                                                : 'rgba(91,90,88,0.25)',
+                                        border: index === currentStepIndex
+                                            ? '1px solid rgba(221,49,24,0.3)'
+                                            : index < currentStepIndex
+                                                ? '1px solid rgba(91,90,88,0.2)'
+                                                : '1px solid rgba(91,90,88,0.35)',
+                                        opacity: index < currentStepIndex ? 0.5 : 1,
+                                        boxShadow: index === currentStepIndex ? '0 4px 20px rgba(221,49,24,0.08)' : 'none',
+                                    }}
                                 >
                                     {/* Step header */}
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <GripVertical size={12} className="text-gray-600" />
+                                            <GripVertical size={12} style={{ color: '#5b5a58' }} />
                                             <span
-                                                className={`text-[10px] font-bold uppercase tracking-wider ${index === currentStepIndex
-                                                        ? 'text-cyan-400'
+                                                className="text-[10px] font-bold uppercase tracking-wider"
+                                                style={{
+                                                    color: index === currentStepIndex
+                                                        ? '#dd3118'
                                                         : index < currentStepIndex
-                                                            ? 'text-green-500'
-                                                            : 'text-gray-600'
-                                                    }`}
+                                                            ? '#4ade80'
+                                                            : '#5b5a58'
+                                                }}
                                             >
                                                 {index < currentStepIndex ? '✓' : ''} Step {index + 1}
                                             </span>
                                             {index === currentStepIndex && (
-                                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                                                <span
+                                                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                                                    style={{ background: '#dd3118' }}
+                                                />
                                             )}
                                         </div>
                                         <button
                                             onClick={() => removeStep(index)}
-                                            className="w-6 h-6 flex items-center justify-center rounded-md hover:bg-red-500/20 transition-colors text-gray-600 hover:text-red-400"
+                                            className="w-6 h-6 flex items-center justify-center rounded-md transition-colors"
+                                            style={{ color: '#5b5a58' }}
+                                            onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(221,49,24,0.15)'; e.currentTarget.style.color = '#dd3118' }}
+                                            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#5b5a58' }}
                                         >
                                             <Trash2 size={11} />
                                         </button>
@@ -158,23 +252,37 @@ export default function ConfigPanel() {
 
                                     {/* Command input */}
                                     <div>
-                                        <label className="text-[9px] uppercase tracking-wider text-gray-600 mb-0.5 block">Command</label>
+                                        <label className="text-[9px] uppercase tracking-wider mb-0.5 block" style={{ color: '#5b5a58' }}>Command</label>
                                         <input
                                             type="text"
                                             value={step.command}
                                             onChange={(e) => updateStep(index, 'command', e.target.value)}
-                                            className="w-full bg-gray-900/80 border border-gray-700/40 rounded-lg px-3 py-1.5 text-xs text-cyan-300 outline-none focus:border-cyan-500/50 transition-all font-mono"
+                                            className="w-full rounded-lg px-3 py-1.5 text-xs outline-none transition-all font-mono"
+                                            style={{
+                                                background: '#0e0e0e',
+                                                border: '1px solid rgba(91,90,88,0.4)',
+                                                color: '#dd3118',
+                                            }}
+                                            onFocus={(e) => { e.target.style.borderColor = '#dd3118' }}
+                                            onBlur={(e) => { e.target.style.borderColor = 'rgba(91,90,88,0.4)' }}
                                             placeholder="e.g. cat file.txt"
                                         />
                                     </div>
 
                                     {/* Output input */}
                                     <div>
-                                        <label className="text-[9px] uppercase tracking-wider text-gray-600 mb-0.5 block">Output</label>
+                                        <label className="text-[9px] uppercase tracking-wider mb-0.5 block" style={{ color: '#5b5a58' }}>Output</label>
                                         <textarea
                                             value={step.output}
                                             onChange={(e) => updateStep(index, 'output', e.target.value)}
-                                            className="w-full bg-gray-900/80 border border-gray-700/40 rounded-lg px-3 py-1.5 text-xs text-green-300 outline-none focus:border-green-500/50 transition-all font-mono resize-none"
+                                            className="w-full rounded-lg px-3 py-1.5 text-xs outline-none transition-all font-mono resize-none"
+                                            style={{
+                                                background: '#0e0e0e',
+                                                border: '1px solid rgba(91,90,88,0.4)',
+                                                color: '#4ade80',
+                                            }}
+                                            onFocus={(e) => { e.target.style.borderColor = '#dd3118' }}
+                                            onBlur={(e) => { e.target.style.borderColor = 'rgba(91,90,88,0.4)' }}
                                             rows={2}
                                             placeholder="Expected terminal output..."
                                         />
@@ -186,18 +294,68 @@ export default function ConfigPanel() {
                         {/* Add step button */}
                         <button
                             onClick={addStep}
-                            className="w-full py-2.5 border border-dashed border-gray-700/60 rounded-xl text-gray-500 hover:text-cyan-400 hover:border-cyan-500/40 hover:bg-cyan-500/5 transition-all flex items-center justify-center gap-2 text-xs font-medium"
+                            className="w-full py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-medium transition-all"
+                            style={{
+                                border: '1px dashed #5b5a58',
+                                color: '#a8a6a2',
+                                background: 'transparent',
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.color = '#dd3118'
+                                e.currentTarget.style.borderColor = '#dd3118'
+                                e.currentTarget.style.background = 'rgba(221,49,24,0.05)'
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.color = '#a8a6a2'
+                                e.currentTarget.style.borderColor = '#5b5a58'
+                                e.currentTarget.style.background = 'transparent'
+                            }}
                         >
                             <Plus size={14} />
                             Add Step
+                        </button>
+
+                        {/* Run all steps button */}
+                        <button
+                            onClick={runAllSteps}
+                            disabled={currentStepIndex >= steps.length}
+                            className="w-full py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs font-bold tracking-wide transition-all"
+                            style={{
+                                background: currentStepIndex >= steps.length ? 'rgba(91,90,88,0.3)' : '#dd3118',
+                                color: currentStepIndex >= steps.length ? '#5b5a58' : '#f5f3ed',
+                                border: 'none',
+                                cursor: currentStepIndex >= steps.length ? 'not-allowed' : 'pointer',
+                                boxShadow: currentStepIndex >= steps.length ? 'none' : '0 4px 16px rgba(221,49,24,0.3)',
+                            }}
+                            onMouseEnter={(e) => {
+                                if (currentStepIndex < steps.length) {
+                                    e.currentTarget.style.background = '#c42a14'
+                                    e.currentTarget.style.boxShadow = '0 6px 24px rgba(221,49,24,0.45)'
+                                }
+                            }}
+                            onMouseLeave={(e) => {
+                                if (currentStepIndex < steps.length) {
+                                    e.currentTarget.style.background = '#dd3118'
+                                    e.currentTarget.style.boxShadow = '0 4px 16px rgba(221,49,24,0.3)'
+                                }
+                            }}
+                        >
+                            <Play size={14} />
+                            {currentStepIndex >= steps.length ? 'All Steps Completed' : 'Run All Steps'}
                         </button>
                     </div>
                 </div>
 
                 {/* Footer */}
-                <div className="h-12 border-t border-gray-700/60 flex items-center justify-center px-5 shrink-0">
-                    <p className="text-[10px] text-gray-600 tracking-wider">
-                        Press <kbd className="px-1.5 py-0.5 bg-gray-800 rounded text-gray-400 font-mono text-[9px] border border-gray-700">Ctrl+Shift+G</kbd> to toggle
+                <div
+                    className="h-12 flex items-center justify-center px-5 shrink-0"
+                    style={{ borderTop: '1px solid #5b5a58' }}
+                >
+                    <p className="text-[10px] tracking-wider" style={{ color: '#5b5a58' }}>
+                        Press <kbd
+                            className="px-1.5 py-0.5 rounded font-mono text-[9px]"
+                            style={{ background: '#1a1a1a', color: '#a8a6a2', border: '1px solid #5b5a58' }}
+                        >Ctrl+Shift+G</kbd> to toggle
                     </p>
                 </div>
             </div>
