@@ -1,9 +1,11 @@
 import { create } from 'zustand'
 
 const useStore = create((set, get) => ({
-    // Username
-    username: 'kali',
+    // Username and Hostname
+    username: 'root',
+    hostname: 'kali',
     setUsername: (name) => set({ username: name }),
+    setHostname: (name) => set({ hostname: name }),
 
     // Fake Time & Date (Tunisia Time - UTC+1)
     fakeTime: '12:24 AM',
@@ -41,6 +43,31 @@ const useStore = create((set, get) => ({
         })),
 
     resetStepCounter: () => set({ currentStepIndex: 0 }),
+
+    // Import steps from JSON
+    importSteps: (data) => {
+        const updates = { currentStepIndex: 0 }
+        if (Array.isArray(data)) {
+            // Simple array of steps
+            updates.steps = data.map((s) => ({
+                command: s.command || '',
+                output: s.output || '',
+            }))
+        } else if (data && Array.isArray(data.steps)) {
+            // Object with steps + optional config
+            updates.steps = data.steps.map((s) => ({
+                command: s.command || '',
+                output: s.output || '',
+            }))
+            if (data.username) updates.username = data.username
+            if (data.hostname) updates.hostname = data.hostname
+            if (data.time) updates.fakeTime = data.time
+            if (data.date) updates.fakeDate = data.date
+        }
+        if (updates.steps && updates.steps.length > 0) {
+            set(updates)
+        }
+    },
 
     // Run all steps at once
     runAllSteps: () => {

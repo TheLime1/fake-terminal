@@ -1,4 +1,5 @@
 import useStore from '../store'
+import kaliLinuxIcon from '../assets/icons/kali-linux.svg'
 
 // ─── Inline SVG Icon Components (Quick Launch) ──────────────────────────────
 
@@ -192,7 +193,7 @@ export default function Taskbar() {
             <div className="flex items-center h-full shrink-0">
                 {/* Kali Dragon (Applications Menu) */}
                 <button className="h-full px-[10px] flex items-center hover:bg-white/10 transition-colors" title="Applications">
-                    <img src="/icons/kali-linux.svg" alt="Kali" className="w-[17px] h-[17px]" draggable={false} />
+                    <img src={kaliLinuxIcon} alt="Kali" className="w-[17px] h-[17px]" draggable={false} />
                 </button>
 
                 <PanelSeparator />

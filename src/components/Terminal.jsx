@@ -43,6 +43,7 @@ export default function Terminal() {
     const clearHistory = useStore((s) => s.clearHistory)
     const executeCommand = useStore((s) => s.executeCommand)
     const username = useStore((s) => s.username)
+    const hostname = useStore((s) => s.hostname)
 
     const inputRef = useRef(null)
     const scrollRef = useRef(null)
@@ -244,7 +245,7 @@ export default function Terminal() {
                         <rect x="1" y="2" width="14" height="12" rx="1" fill="none" stroke="#888" strokeWidth="1.5" />
                         <line x1="1" y1="5" x2="15" y2="5" stroke="#888" strokeWidth="1" />
                     </svg>
-                    <span className="text-[11px] text-gray-400 font-normal">root@{username}:~</span>
+                    <span className="text-[11px] text-gray-400 font-normal">{username}@{hostname}:~</span>
                 </div>
                 <div className="flex items-center gap-1">
                     <button
@@ -290,7 +291,7 @@ export default function Terminal() {
                         {entry.type === 'prompt' ? (
                             <div>
                                 <span className="font-bold" style={{ color: '#00E5FF' }}>┌──(</span>
-                                <span className="font-bold" style={{ color: '#2979FF' }}>{username}㉿{username}</span>
+                                <span className="font-bold" style={{ color: '#2979FF' }}>{username}㉿{hostname}</span>
                                 <span className="font-bold" style={{ color: '#00E5FF' }}>)</span>
                                 <span className="font-bold" style={{ color: '#E6E6E6' }}>-[</span>
                                 <span className="font-bold" style={{ color: '#00E5FF' }}>~</span>
@@ -312,7 +313,7 @@ export default function Terminal() {
                 <div className="flex flex-col">
                     <div>
                         <span className="font-bold" style={{ color: '#00E5FF' }}>┌──(</span>
-                        <span className="font-bold" style={{ color: '#2979FF' }}>{username}㉿{username}</span>
+                        <span className="font-bold" style={{ color: '#2979FF' }}>{username}㉿{hostname}</span>
                         <span className="font-bold" style={{ color: '#00E5FF' }}>)</span>
                         <span className="font-bold" style={{ color: '#E6E6E6' }}>-[</span>
                         <span className="font-bold" style={{ color: '#00E5FF' }}>~</span>

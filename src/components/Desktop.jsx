@@ -1,5 +1,10 @@
 import Taskbar from './Taskbar'
 import Terminal from './Terminal'
+import kaliWallpaper from '../assets/kali-wallpaper.png'
+import userTrashIcon from '../assets/icons/user-trash.svg'
+import fileManagerIcon from '../assets/icons/system-file-manager.svg'
+import userHomeIcon from '../assets/icons/user-home.svg'
+import firefoxIcon from '../assets/icons/firefox.svg'
 
 export default function Desktop() {
     return (
@@ -7,7 +12,7 @@ export default function Desktop() {
             {/* Kali Linux wallpaper */}
             <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-                style={{ backgroundImage: `url('/kali-wallpaper.png')` }}
+                style={{ backgroundImage: `url(${kaliWallpaper})` }}
             />
 
             {/* Taskbar */}
@@ -18,9 +23,10 @@ export default function Desktop() {
 
             {/* Desktop icons — XFCE style on the left */}
             <div className="absolute top-12 left-5 space-y-5">
-                <DesktopIcon icon="/icons/user-trash.svg" label="Trash" />
-                <DesktopIcon icon="/icons/system-file-manager.svg" label="File System" />
-                <DesktopIcon icon="/icons/user-home.svg" label="Home" />
+                <DesktopIcon icon={userTrashIcon} label="Trash" />
+                <DesktopIcon icon={fileManagerIcon} label="File System" />
+                <DesktopIcon icon={userHomeIcon} label="Home" />
+                <DesktopIcon icon={firefoxIcon} label="Firefox" />
             </div>
         </div>
     )

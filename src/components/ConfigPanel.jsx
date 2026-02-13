@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
-import { X, Plus, Trash2, Clock, Calendar, RotateCcw, ChevronRight, Settings, GripVertical, User, Play } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { X, Plus, Trash2, Clock, Calendar, RotateCcw, ChevronRight, GripVertical, User, Play, Upload, ClipboardPaste } from 'lucide-react'
 import useStore from '../store'
+import faketerminalLogo from '../assets/fake_terminal_logo.png'
 
 export default function ConfigPanel() {
     const [isOpen, setIsOpen] = useState(false)
@@ -11,6 +12,8 @@ export default function ConfigPanel() {
     const setFakeDate = useStore((s) => s.setFakeDate)
     const username = useStore((s) => s.username)
     const setUsername = useStore((s) => s.setUsername)
+    const hostname = useStore((s) => s.hostname)
+    const setHostname = useStore((s) => s.setHostname)
     const steps = useStore((s) => s.steps)
     const currentStepIndex = useStore((s) => s.currentStepIndex)
     const addStep = useStore((s) => s.addStep)
@@ -18,6 +21,24 @@ export default function ConfigPanel() {
     const updateStep = useStore((s) => s.updateStep)
     const resetStepCounter = useStore((s) => s.resetStepCounter)
     const runAllSteps = useStore((s) => s.runAllSteps)
+    const importSteps = useStore((s) => s.importSteps)
+    const fileInputRef = useRef(null)
+
+    const handleFileUpload = (e) => {
+        const file = e.target.files?.[0]
+        if (!file) return
+        const reader = new FileReader()
+        reader.onload = (ev) => {
+            try {
+                const data = JSON.parse(ev.target.result)
+                importSteps(data)
+            } catch {
+                alert('Invalid JSON file')
+            }
+        }
+        reader.readAsText(file)
+        e.target.value = '' // reset so same file can be re-uploaded
+    }
 
     // Ctrl+Shift+G hotkey to toggle
     useEffect(() => {
@@ -59,12 +80,7 @@ export default function ConfigPanel() {
                     style={{ borderBottom: '1px solid #5b5a58' }}
                 >
                     <div className="flex items-center gap-2.5">
-                        <div
-                            className="w-8 h-8 rounded-lg flex items-center justify-center"
-                            style={{ background: 'linear-gradient(135deg, #dd3118, #a82010)' }}
-                        >
-                            <Settings size={16} className="text-white" />
-                        </div>
+                        <img src={faketerminalLogo} alt="Logo" className="w-8 h-8 object-contain rounded-md" />
                         <div>
                             <h2 className="text-sm font-bold tracking-wide" style={{ color: '#f5f3ed' }}>GOD MODE</h2>
                             <p className="text-[10px] uppercase tracking-widest" style={{ color: '#a8a6a2' }}>Config Panel</p>
@@ -91,24 +107,43 @@ export default function ConfigPanel() {
                             style={{ color: '#a8a6a2' }}
                         >
                             <User size={12} />
-                            Username
+                            Terminal Identity
                         </h3>
-                        <div>
-                            <label className="text-[10px] uppercase tracking-wider mb-1 block" style={{ color: '#5b5a58' }}>Terminal User</label>
-                            <input
-                                type="text"
-                                value={username}
-                                onChange={(e) => setUsername(e.target.value)}
-                                className="w-full rounded-lg px-3 py-2 text-sm outline-none transition-all font-mono"
-                                style={{
-                                    background: '#1a1a1a',
-                                    border: '1px solid #5b5a58',
-                                    color: '#f5f3ed',
-                                }}
-                                onFocus={(e) => { e.target.style.borderColor = '#dd3118'; e.target.style.boxShadow = '0 0 0 2px rgba(221,49,24,0.15)' }}
-                                onBlur={(e) => { e.target.style.borderColor = '#5b5a58'; e.target.style.boxShadow = 'none' }}
-                                placeholder="kali"
-                            />
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="text-[10px] uppercase tracking-wider mb-1 block" style={{ color: '#5b5a58' }}>Username</label>
+                                <input
+                                    type="text"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    className="w-full rounded-lg px-3 py-2 text-sm outline-none transition-all font-mono"
+                                    style={{
+                                        background: '#1a1a1a',
+                                        border: '1px solid #5b5a58',
+                                        color: '#f5f3ed',
+                                    }}
+                                    onFocus={(e) => { e.target.style.borderColor = '#dd3118'; e.target.style.boxShadow = '0 0 0 2px rgba(221,49,24,0.15)' }}
+                                    onBlur={(e) => { e.target.style.borderColor = '#5b5a58'; e.target.style.boxShadow = 'none' }}
+                                    placeholder="root"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-[10px] uppercase tracking-wider mb-1 block" style={{ color: '#5b5a58' }}>Hostname</label>
+                                <input
+                                    type="text"
+                                    value={hostname}
+                                    onChange={(e) => setHostname(e.target.value)}
+                                    className="w-full rounded-lg px-3 py-2 text-sm outline-none transition-all font-mono"
+                                    style={{
+                                        background: '#1a1a1a',
+                                        border: '1px solid #5b5a58',
+                                        color: '#f5f3ed',
+                                    }}
+                                    onFocus={(e) => { e.target.style.borderColor = '#dd3118'; e.target.style.boxShadow = '0 0 0 2px rgba(221,49,24,0.15)' }}
+                                    onBlur={(e) => { e.target.style.borderColor = '#5b5a58'; e.target.style.boxShadow = 'none' }}
+                                    placeholder="kali"
+                                />
+                            </div>
                         </div>
                     </div>
 
@@ -194,6 +229,67 @@ export default function ConfigPanel() {
                                 </button>
                             </div>
                         </div>
+
+                        {/* Upload JSON button */}
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept=".json"
+                            onChange={handleFileUpload}
+                            style={{ display: 'none' }}
+                        />
+                        <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="w-full py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-medium transition-all"
+                            style={{
+                                border: '1px solid #5b5a58',
+                                color: '#a8a6a2',
+                                background: 'transparent',
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.color = '#f5f3ed'
+                                e.currentTarget.style.borderColor = '#dd3118'
+                                e.currentTarget.style.background = 'rgba(221,49,24,0.08)'
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.color = '#a8a6a2'
+                                e.currentTarget.style.borderColor = '#5b5a58'
+                                e.currentTarget.style.background = 'transparent'
+                            }}
+                        >
+                            <Upload size={13} />
+                            Import from File
+                        </button>
+                        <button
+                            onClick={async () => {
+                                try {
+                                    const text = await navigator.clipboard.readText()
+                                    const data = JSON.parse(text)
+                                    importSteps(data)
+                                } catch {
+                                    alert('Clipboard does not contain valid JSON')
+                                }
+                            }}
+                            className="w-full py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-medium transition-all"
+                            style={{
+                                border: '1px solid #5b5a58',
+                                color: '#a8a6a2',
+                                background: 'transparent',
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.color = '#f5f3ed'
+                                e.currentTarget.style.borderColor = '#dd3118'
+                                e.currentTarget.style.background = 'rgba(221,49,24,0.08)'
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.color = '#a8a6a2'
+                                e.currentTarget.style.borderColor = '#5b5a58'
+                                e.currentTarget.style.background = 'transparent'
+                            }}
+                        >
+                            <ClipboardPaste size={13} />
+                            Paste from Clipboard
+                        </button>
 
                         {/* Steps list */}
                         <div className="space-y-3">
