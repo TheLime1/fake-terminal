@@ -1,16 +1,24 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { Minus, Square, X } from 'lucide-react'
 import useStore from '../store'
+
+const MIN_WIDTH = 360
+const MIN_HEIGHT = 200
+const HANDLE_SIZE = 6
 
 export default function Terminal() {
     const [input, setInput] = useState('')
     const [position, setPosition] = useState({ x: 80, y: 60 })
     const [size, setSize] = useState({ width: 720, height: 460 })
     const [isDragging, setIsDragging] = useState(false)
+    const [isResizing, setIsResizing] = useState(false)
+    const [resizeDir, setResizeDir] = useState(null)
     const [isMaximized, setIsMaximized] = useState(false)
     const [isMinimized, setIsMinimized] = useState(false)
     const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
     const [preMaxPos, setPreMaxPos] = useState({ x: 80, y: 60 })
+    const [preMaxSize, setPreMaxSize] = useState({ width: 720, height: 460 })
+    const resizeStart = useRef({ mouseX: 0, mouseY: 0, x: 0, y: 0, w: 0, h: 0 })
 
     const terminalHistory = useStore((s) => s.terminalHistory)
     const addToHistory = useStore((s) => s.addToHistory)
@@ -55,7 +63,7 @@ export default function Terminal() {
         setInput('')
     }
 
-    // Dragging logic
+    // ── Dragging logic ──
     const handleMouseDown = (e) => {
         if (isMaximized) return
         setIsDragging(true)
@@ -85,13 +93,89 @@ export default function Terminal() {
         }
     }, [isDragging, dragOffset])
 
+    // ── Resize logic ──
+    const handleResizeStart = useCallback((dir) => (e) => {
+        if (isMaximized) return
+        e.preventDefault()
+        e.stopPropagation()
+        setIsResizing(true)
+        setResizeDir(dir)
+        resizeStart.current = {
+            mouseX: e.clientX,
+            mouseY: e.clientY,
+            x: position.x,
+            y: position.y,
+            w: size.width,
+            h: size.height,
+        }
+    }, [isMaximized, position, size])
+
+    useEffect(() => {
+        if (!isResizing || !resizeDir) return
+
+        const handleMouseMove = (e) => {
+            const { mouseX, mouseY, x, y, w, h } = resizeStart.current
+            const dx = e.clientX - mouseX
+            const dy = e.clientY - mouseY
+
+            let newX = x, newY = y, newW = w, newH = h
+
+            // Horizontal
+            if (resizeDir.includes('e')) {
+                newW = Math.max(MIN_WIDTH, w + dx)
+            }
+            if (resizeDir.includes('w')) {
+                const proposedW = w - dx
+                if (proposedW >= MIN_WIDTH) {
+                    newW = proposedW
+                    newX = x + dx
+                } else {
+                    newW = MIN_WIDTH
+                    newX = x + (w - MIN_WIDTH)
+                }
+            }
+
+            // Vertical
+            if (resizeDir.includes('s')) {
+                newH = Math.max(MIN_HEIGHT, h + dy)
+            }
+            if (resizeDir.includes('n')) {
+                const proposedH = h - dy
+                if (proposedH >= MIN_HEIGHT) {
+                    newH = proposedH
+                    newY = y + dy
+                } else {
+                    newH = MIN_HEIGHT
+                    newY = y + (h - MIN_HEIGHT)
+                }
+            }
+
+            setSize({ width: newW, height: newH })
+            setPosition({ x: newX, y: newY })
+        }
+
+        const handleMouseUp = () => {
+            setIsResizing(false)
+            setResizeDir(null)
+        }
+
+        window.addEventListener('mousemove', handleMouseMove)
+        window.addEventListener('mouseup', handleMouseUp)
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove)
+            window.removeEventListener('mouseup', handleMouseUp)
+        }
+    }, [isResizing, resizeDir])
+
     const handleMaximize = () => {
         if (!isMaximized) {
             setPreMaxPos(position)
+            setPreMaxSize(size)
             setPosition({ x: 0, y: 28 })
             setIsMaximized(true)
         } else {
             setPosition(preMaxPos)
+            setSize(preMaxSize)
             setIsMaximized(false)
         }
     }
@@ -102,15 +186,40 @@ export default function Terminal() {
         ? { left: 0, top: 28, width: '100vw', height: 'calc(100vh - 28px)' }
         : { left: position.x, top: position.y, width: size.width, height: size.height }
 
+    // Resize handle styles
+    const handleBase = { position: 'absolute', zIndex: 10 }
+    const handles = [
+        // Edges
+        { dir: 'n', style: { ...handleBase, top: 0, left: HANDLE_SIZE, right: HANDLE_SIZE, height: HANDLE_SIZE, cursor: 'ns-resize' } },
+        { dir: 's', style: { ...handleBase, bottom: 0, left: HANDLE_SIZE, right: HANDLE_SIZE, height: HANDLE_SIZE, cursor: 'ns-resize' } },
+        { dir: 'w', style: { ...handleBase, left: 0, top: HANDLE_SIZE, bottom: HANDLE_SIZE, width: HANDLE_SIZE, cursor: 'ew-resize' } },
+        { dir: 'e', style: { ...handleBase, right: 0, top: HANDLE_SIZE, bottom: HANDLE_SIZE, width: HANDLE_SIZE, cursor: 'ew-resize' } },
+        // Corners
+        { dir: 'nw', style: { ...handleBase, top: 0, left: 0, width: HANDLE_SIZE * 2, height: HANDLE_SIZE * 2, cursor: 'nwse-resize' } },
+        { dir: 'ne', style: { ...handleBase, top: 0, right: 0, width: HANDLE_SIZE * 2, height: HANDLE_SIZE * 2, cursor: 'nesw-resize' } },
+        { dir: 'sw', style: { ...handleBase, bottom: 0, left: 0, width: HANDLE_SIZE * 2, height: HANDLE_SIZE * 2, cursor: 'nesw-resize' } },
+        { dir: 'se', style: { ...handleBase, bottom: 0, right: 0, width: HANDLE_SIZE * 2, height: HANDLE_SIZE * 2, cursor: 'nwse-resize' } },
+    ]
+
     return (
         <div
             className="absolute flex flex-col rounded-lg overflow-hidden shadow-2xl shadow-black/60 border border-gray-700/50"
-            style={termStyle}
+            style={{ ...termStyle, overflow: 'visible' }}
         >
+            {/* Resize handles (invisible grab zones) */}
+            {!isMaximized && handles.map(({ dir, style }) => (
+                <div
+                    key={dir}
+                    style={style}
+                    onMouseDown={handleResizeStart(dir)}
+                />
+            ))}
+
             {/* Title bar */}
             <div
                 className="h-7 bg-[#2d2d2d] flex items-center justify-between px-2 cursor-move select-none shrink-0 border-b border-[#1a1a1a]"
                 onMouseDown={handleMouseDown}
+                style={{ borderRadius: '8px 8px 0 0' }}
             >
                 <div className="flex items-center gap-1.5">
                     <svg viewBox="0 0 16 16" className="w-3.5 h-3.5" xmlns="http://www.w3.org/2000/svg">
@@ -154,6 +263,7 @@ export default function Terminal() {
                 ref={scrollRef}
                 className="flex-1 bg-gray-950/95 p-3 overflow-y-auto terminal-scroll font-mono text-sm leading-relaxed"
                 onClick={handleTerminalClick}
+                style={{ borderRadius: '0 0 8px 8px' }}
             >
 
                 {/* History */}
